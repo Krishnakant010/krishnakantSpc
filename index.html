@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>130-Day SE Grind</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#080810;--surf:#10101e;--surf2:#16162a;--brd:#2a2a45;--brd2:#1e1e35;
+  --tx:#e8e8f8;--mt:#8888aa;--ht:#55556a;
+  --grn:#4ade80;--gdim:#1a4a28;--gglow:rgba(74,222,128,.25);
+  --gld:#fbbf24;--gdldim:#4a3a08;--gldglow:rgba(251,191,36,.25);
+  --blu:#60a5fa;--bdim:#1a2a4a;--bglow:rgba(96,165,250,.2);
+  --pur:#a78bfa;--pdim:#2a1a4a;--pglow:rgba(167,139,250,.2);
+  --red:#f87171;--rdim:#4a1a1a;
+  --amb:#fb923c;
+  --r:12px;--rs:8px;
+}
+html{scroll-behavior:smooth;}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.6;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(96,165,250,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(96,165,250,.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+.page{max-width:980px;margin:0 auto;padding:28px 16px 100px;position:relative;z-index:1;}
+
+#cc{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;}
+
+.cel-ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:9998;background:rgba(8,8,16,.75);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s;}
+.cel-ov.show{opacity:1;pointer-events:all;}
+.cel-box{background:var(--surf);border:2px solid var(--gld);border-radius:20px;padding:40px 60px;text-align:center;transform:scale(.6);transition:transform .4s cubic-bezier(.34,1.56,.64,1);box-shadow:0 0 60px var(--gldglow),0 0 120px var(--gldglow);}
+.cel-ov.show .cel-box{transform:scale(1);}
+.cel-em{font-size:64px;display:block;margin-bottom:12px;animation:bemoji .6s cubic-bezier(.34,1.56,.64,1) .2s both;}
+@keyframes bemoji{from{transform:scale(0) rotate(-20deg);}to{transform:scale(1) rotate(0);}}
+.cel-ttl{font-size:28px;font-weight:900;color:var(--gld);margin-bottom:6px;letter-spacing:-.5px;}
+.cel-sub{font-size:13px;color:var(--mt);margin-bottom:18px;}
+.cel-xp{font-size:18px;font-weight:700;color:var(--grn);background:var(--gdim);padding:6px 18px;border-radius:20px;display:inline-block;margin-bottom:20px;}
+.cel-btn{background:var(--gld);color:#000;border:none;font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;padding:10px 30px;border-radius:30px;cursor:pointer;transition:transform .15s,box-shadow .15s;}
+.cel-btn:hover{transform:scale(1.05);box-shadow:0 0 20px var(--gldglow);}
+
+.xpf{position:fixed;font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:var(--grn);pointer-events:none;z-index:9997;animation:floatUp .9s ease-out forwards;}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1);}100%{opacity:0;transform:translateY(-55px) scale(.8);}}
+.ptcl{position:fixed;width:6px;height:6px;border-radius:50%;pointer-events:none;z-index:9996;animation:ptclPop .6s ease-out forwards;}
+@keyframes ptclPop{0%{opacity:1;transform:translate(0,0) scale(1);}100%{opacity:0;transform:var(--tx2) scale(0);}}
+
+.hdr{background:linear-gradient(135deg,var(--surf),var(--surf2));border:1px solid var(--brd);border-radius:18px;padding:28px 32px;margin-bottom:20px;position:relative;overflow:hidden;}
+.hdr::after{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;background:radial-gradient(circle,rgba(96,165,250,.08) 0%,transparent 70%);pointer-events:none;}
+.hdr-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:20px;}
+.hdr h1{font-size:26px;font-weight:900;color:var(--tx);letter-spacing:-.5px;}
+.hdr h1 span{color:var(--grn);}
+.hdr-sub{font-size:12px;color:var(--mt);margin-top:2px;}
+.lvl-badge{background:linear-gradient(135deg,var(--gdldim),#3a2a00);border:1.5px solid var(--gld);border-radius:12px;padding:10px 18px;text-align:center;min-width:100px;}
+.lvl-lbl{font-size:10px;color:var(--gld);font-weight:700;letter-spacing:.1em;text-transform:uppercase;}
+.lvl-num{font-size:28px;font-weight:900;color:var(--gld);line-height:1;}
+.lvl-name{font-size:10px;color:var(--mt);margin-top:2px;}
+.xp-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.xp-lbl{font-size:11px;color:var(--mt);}
+.xp-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--grn);}
+.xp-trk{background:var(--brd2);border-radius:20px;height:8px;overflow:hidden;}
+.xp-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--grn),#86efac);transition:width .6s cubic-bezier(.34,1.56,.64,1);box-shadow:0 0 8px var(--gglow);}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+.sc{background:var(--surf);border:1px solid var(--brd);border-radius:var(--r);padding:12px 14px;}
+.sc-lbl{font-size:10px;color:var(--mt);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;}
+.sc-val{font-size:22px;font-weight:800;color:var(--tx);line-height:1;}
+.sc-sub{font-size:10px;color:var(--ht);margin-top:2px;}
+.sc.sg{border-color:var(--gdim);}
+.sc.so{border-color:var(--gdldim);}
+.sc.sb{border-color:var(--bdim);}
+.sc.sp{border-color:var(--pdim);}
+
+.pbars{background:var(--surf);border:1px solid var(--brd);border-radius:var(--r);padding:14px 18px;margin-bottom:14px;}
+.pbars-ttl{font-size:10px;color:var(--mt);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px;}
+.pbr{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.pbr:last-child{margin-bottom:0;}
+.pb-lbl{font-size:11px;color:var(--mt);width:90px;flex-shrink:0;}
+.pb-trk{flex:1;background:var(--brd2);border-radius:20px;height:8px;overflow:hidden;}
+.pb-fill{height:100%;border-radius:20px;transition:width .8s cubic-bezier(.34,1.56,.64,1);}
+.pf1{background:linear-gradient(90deg,#4ade80,#86efac);box-shadow:0 0 6px rgba(74,222,128,.4);}
+.pf2{background:linear-gradient(90deg,#60a5fa,#93c5fd);box-shadow:0 0 6px rgba(96,165,250,.4);}
+.pf3{background:linear-gradient(90deg,#fbbf24,#fcd34d);box-shadow:0 0 6px rgba(251,191,36,.4);}
+.pf4{background:linear-gradient(90deg,#f87171,#fca5a5);box-shadow:0 0 6px rgba(248,113,113,.4);}
+.pf5{background:linear-gradient(90deg,#a78bfa,#c4b5fd);box-shadow:0 0 6px rgba(167,139,250,.4);}
+.pb-pct{font-family:'DM Mono',monospace;font-size:11px;color:var(--mt);width:32px;text-align:right;flex-shrink:0;}
+
+.hab-sec{background:var(--surf);border:1px solid var(--brd);border-radius:var(--r);padding:18px 20px;margin-bottom:14px;}
+.sec-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.sec-hdr h3{font-size:12px;font-weight:700;color:var(--tx);text-transform:uppercase;letter-spacing:.06em;}
+.sec-hdr span{font-size:11px;color:var(--mt);}
+.habs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.hbtn{background:var(--surf2);border:1.5px solid var(--brd);border-radius:var(--r);padding:14px 8px;text-align:center;cursor:pointer;transition:all .2s;user-select:none;position:relative;overflow:hidden;}
+.hbtn::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(74,222,128,.12),transparent 70%);opacity:0;transition:opacity .2s;}
+.hbtn:hover{border-color:var(--mt);transform:translateY(-2px);}
+.hbtn.done{background:var(--gdim);border-color:var(--grn);box-shadow:0 0 16px var(--gglow);}
+.hbtn.done::before{opacity:1;}
+.hic{font-size:24px;margin-bottom:5px;display:block;}
+.hbtn.done .hic{animation:hpop .4s cubic-bezier(.34,1.56,.64,1);}
+@keyframes hpop{0%{transform:scale(1);}50%{transform:scale(1.4) rotate(-10deg);}100%{transform:scale(1) rotate(0);}}
+.hnm{font-size:11px;font-weight:700;color:var(--mt);}
+.hbtn.done .hnm{color:var(--grn);}
+.hst{font-size:10px;color:var(--ht);margin-top:3px;}
+.hbtn.done .hst{color:#86efac;}
+.scal{margin-top:14px;}
+.scal-lbl{font-size:10px;color:var(--ht);margin-bottom:6px;letter-spacing:.04em;}
+.srow{display:flex;gap:3px;overflow-x:auto;padding-bottom:4px;}
+.sdy{width:15px;height:15px;border-radius:3px;flex-shrink:0;background:var(--brd2);cursor:default;}
+.sdy.all{background:var(--grn);box-shadow:0 0 4px var(--gglow);}
+.sdy.partial{background:#2a4a20;}
+.sleg-row{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:10px;color:var(--ht);}
+.sleg{width:10px;height:10px;border-radius:2px;display:inline-block;}
+
+.sync-sec{background:var(--surf);border:1px solid var(--brd);border-radius:var(--r);padding:14px 18px;margin-bottom:14px;}
+.sync-ttl{font-size:10px;font-weight:700;color:var(--tx);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;}
+.sync-info{font-size:11px;color:var(--mt);margin-bottom:10px;line-height:1.6;}
+.sync-info strong{color:var(--tx);}
+.sync-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.sbtn{font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;border:none;border-radius:8px;padding:8px 16px;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.se{background:var(--bdim);color:var(--blu);border:1.5px solid var(--blu);}
+.se:hover{background:var(--blu);color:#000;box-shadow:0 0 12px var(--bglow);}
+.si{background:var(--pdim);color:var(--pur);border:1.5px solid var(--pur);}
+.si:hover{background:var(--pur);color:#fff;box-shadow:0 0 12px var(--pglow);}
+.srst{background:transparent;color:var(--ht);border:1px solid var(--brd);font-size:11px;padding:6px 12px;border-radius:6px;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .15s;}
+.srst:hover{color:var(--red);border-color:var(--red);}
+#ifile{display:none;}
+.stst{font-size:11px;font-weight:600;padding:4px 10px;border-radius:5px;display:none;}
+.stst.ok{background:var(--gdim);color:var(--grn);}
+.stst.err{background:var(--rdim);color:var(--red);}
+
+.tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;}
+.tab{flex-shrink:0;padding:8px 14px;border-radius:30px;cursor:pointer;border:1.5px solid var(--brd);background:var(--surf);transition:all .2s;text-align:center;}
+.tab .td{font-size:9px;color:var(--ht);margin-bottom:1px;}
+.tab .tl{font-size:12px;font-weight:700;color:var(--mt);}
+.tab:hover{border-color:var(--mt);}
+.tab.active .tl{color:var(--tx);}
+.tab.t1.active{background:var(--gdim);border-color:var(--grn);box-shadow:0 0 12px var(--gglow);} .tab.t1.active .tl{color:var(--grn);}
+.tab.t2.active{background:var(--bdim);border-color:var(--blu);box-shadow:0 0 12px var(--bglow);} .tab.t2.active .tl{color:var(--blu);}
+.tab.t3.active{background:var(--gdldim);border-color:var(--gld);box-shadow:0 0 12px var(--gldglow);} .tab.t3.active .tl{color:var(--gld);}
+.tab.t4.active{background:var(--rdim);border-color:var(--red);} .tab.t4.active .tl{color:var(--red);}
+.tab.t5.active{background:var(--pdim);border-color:var(--pur);box-shadow:0 0 12px var(--pglow);} .tab.t5.active .tl{color:var(--pur);}
+.pane{display:none;animation:paneIn .3s ease;}.pane.active{display:block;}
+@keyframes paneIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+.pbanner{border-radius:var(--r);padding:16px 20px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+.pbanner h2{font-size:18px;font-weight:800;letter-spacing:-.3px;}
+.pbanner p{font-size:12px;margin-top:2px;opacity:.7;}
+.pbanner .bdg{font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;background:rgba(255,255,255,.1);white-space:nowrap;}
+.pb1{background:linear-gradient(135deg,#0d2a12,#162a10);border:1px solid #2a5a20;}.pb1 h2{color:#4ade80;}
+.pb2{background:linear-gradient(135deg,#0d1a2a,#101828);border:1px solid #1a3a5a;}.pb2 h2{color:#60a5fa;}
+.pb3{background:linear-gradient(135deg,#2a1a00,#1a1400);border:1px solid #4a3a00;}.pb3 h2{color:#fbbf24;}
+.pb4{background:linear-gradient(135deg,#2a0d0d,#1a0a0a);border:1px solid #4a1a1a;}.pb4 h2{color:#f87171;}
+.pb5{background:linear-gradient(135deg,#1a0d2a,#120a1e);border:1px solid #3a1a5a;}.pb5 h2{color:#a78bfa;}
+
+.wblk{background:var(--surf);border:1px solid var(--brd);border-radius:var(--r);margin-bottom:10px;overflow:hidden;transition:border-color .3s,box-shadow .3s;}
+.wblk.done{border-color:var(--grn);box-shadow:0 0 20px var(--gglow);}
+.wblk.done .wbf{background:var(--grn);}
+.whdr{display:flex;justify-content:space-between;align-items:center;padding:13px 18px;background:var(--surf2);border-bottom:1px solid var(--brd);cursor:pointer;user-select:none;transition:background .15s;}
+.whdr:hover{background:#1a1a2e;}
+.wtitle{font-size:13px;font-weight:700;color:var(--tx);}
+.wrt{display:flex;align-items:center;gap:10px;}
+.wpr{display:flex;align-items:center;gap:7px;}
+.wbt{width:70px;height:6px;background:var(--brd2);border-radius:10px;overflow:hidden;}
+.wbf{height:100%;border-radius:10px;background:var(--blu);transition:width .5s cubic-bezier(.34,1.56,.64,1);}
+.wpct{font-family:'DM Mono',monospace;font-size:10px;color:var(--mt);}
+.wbdg{font-size:10px;color:var(--ht);background:var(--brd2);padding:2px 8px;border-radius:4px;}
+.wchev{font-size:14px;color:var(--ht);transition:transform .25s;}
+.whdr.open .wchev{transform:rotate(90deg);}
+.wcbdg{display:none;font-size:11px;font-weight:700;color:var(--grn);background:var(--gdim);padding:2px 8px;border-radius:20px;border:1px solid var(--grn);}
+.wblk.done .wcbdg{display:inline-block;}
+.wbody{padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.wbody.hidden{display:none;}
+.ds h4{font-size:10px;font-weight:700;color:var(--mt);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:center;gap:5px;}
+.full{grid-column:1/-1;}
+
+.tlist{display:flex;flex-direction:column;gap:3px;}
+.task{display:flex;align-items:flex-start;gap:9px;padding:7px 8px;border-radius:8px;cursor:pointer;transition:background .1s;}
+.task:hover{background:var(--surf2);}
+.task.done .ttx{opacity:.4;text-decoration:line-through;}
+.task.pop{animation:tpop .3s cubic-bezier(.34,1.56,.64,1);}
+@keyframes tpop{0%{transform:scale(1);}40%{transform:scale(1.02);}100%{transform:scale(1);}}
+.tcb{width:18px;height:18px;border:1.5px solid var(--brd);border-radius:5px;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .2s;background:var(--surf2);}
+.task:hover .tcb{border-color:var(--mt);}
+.task.done .tcb{background:var(--grn);border-color:var(--grn);box-shadow:0 0 8px var(--gglow);animation:cbp .3s cubic-bezier(.34,1.56,.64,1);}
+@keyframes cbp{0%{transform:scale(1);}50%{transform:scale(1.3);}100%{transform:scale(1);}}
+.tck{display:none;color:#000;font-size:11px;font-weight:900;}
+.task.done .tck{display:block;}
+.ttx{font-size:12px;color:var(--mt);line-height:1.55;transition:opacity .2s;}
+.ttx a{color:var(--blu);text-decoration:none;font-size:11px;}
+
+.pill{display:inline-block;font-size:9px;font-weight:700;padding:2px 7px;border-radius:3px;text-transform:uppercase;letter-spacing:.04em;}
+.po{background:rgba(248,113,113,.15);color:#f87171;border:1px solid rgba(248,113,113,.2);}
+.pw{background:rgba(96,165,250,.15);color:#60a5fa;border:1px solid rgba(96,165,250,.2);}
+.ps{background:rgba(74,222,128,.15);color:#4ade80;border:1px solid rgba(74,222,128,.2);}
+
+.rtbl{width:100%;border-collapse:collapse;margin-top:12px;border-radius:var(--r);overflow:hidden;border:1px solid var(--brd);}
+.rtbl thead tr{background:var(--surf2);}
+.rtbl th{padding:8px 12px;text-align:left;font-size:10px;color:var(--ht);font-weight:700;text-transform:uppercase;letter-spacing:.06em;}
+.rtbl td{padding:9px 12px;font-size:12px;border-top:1px solid var(--brd2);vertical-align:top;}
+.rtbl tr:hover td{background:var(--surf2);}
+.rn{font-weight:700;color:var(--tx);}
+.rd{color:var(--mt);font-size:11px;margin-top:2px;}
+.rtbl a{color:var(--blu);text-decoration:none;font-size:11px;}
+.rtbl a:hover{text-decoration:underline;}
+
+.mile{background:linear-gradient(135deg,#0d2a12,#0d1a0d);border:1px solid var(--grn);border-radius:var(--r);padding:12px 16px;margin-top:12px;}
+.mile .mt{font-size:13px;font-weight:700;color:var(--grn);margin-bottom:3px;}
+.mile .ms{font-size:12px;color:#86efac;}
+
+.slbl{font-size:10px;font-weight:700;color:var(--ht);letter-spacing:.1em;text-transform:uppercase;margin:22px 0 10px;}
+
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.pc{background:var(--surf);border:1px solid var(--brd);border-radius:var(--r);overflow:hidden;transition:border-color .2s,transform .2s;}
+.pc:hover{border-color:var(--mt);transform:translateY(-2px);}
+.ph{padding:12px 14px 10px;border-bottom:1px solid var(--brd2);display:flex;justify-content:space-between;align-items:flex-start;}
+.pn{font-size:13px;font-weight:800;color:var(--tx);}
+.pph{font-size:9px;font-weight:700;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.04em;}
+.pp2{background:var(--bdim);color:var(--blu);border:1px solid rgba(96,165,250,.3);}
+.pp5{background:var(--pdim);color:var(--pur);border:1px solid rgba(167,139,250,.3);}
+.pb{padding:12px 14px;}
+.pw2{font-size:12px;color:var(--mt);margin-bottom:7px;line-height:1.6;}
+.ptags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;}
+.ptag{font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;background:var(--brd2);color:var(--ht);}
+.pwy{font-size:11px;color:var(--grn);background:rgba(74,222,128,.08);border-radius:7px;padding:8px 10px;line-height:1.6;border:1px solid rgba(74,222,128,.15);}
+.pwy strong{color:#86efac;}
+
+.fn{background:var(--surf);border:1px solid var(--brd);border-radius:var(--r);padding:20px 22px;margin-top:28px;}
+.fn h3{font-size:14px;font-weight:800;color:var(--tx);margin-bottom:10px;}
+.fn p{font-size:12px;color:var(--mt);line-height:1.7;margin-bottom:7px;}
+.fn strong{color:var(--tx);}
+
+@media(max-width:640px){
+  .wbody{grid-template-columns:1fr;}.full{grid-column:1;}
+  .habs{grid-template-columns:1fr 1fr;}
+  .stats{grid-template-columns:1fr 1fr;}
+  .pgrid{grid-template-columns:1fr;}
+  .tabs .td{display:none;}.tab{padding:8px 10px;}
+}
+</style>
+</head>
+<body>
+<canvas id="cc"></canvas>
+<div class="cel-ov" id="cev" onclick="ccl()">
+  <div class="cel-box" onclick="event.stopPropagation()">
+    <span class="cel-em" id="cem">🎉</span>
+    <div class="cel-ttl" id="cttl">WEEK COMPLETE!</div>
+    <div class="cel-sub" id="csub">You crushed it. Keep going.</div>
+    <div class="cel-xp" id="cxp">+100 XP</div>
+    <button class="cel-btn" onclick="ccl()">LET'S GO →</button>
+  </div>
+</div>
+<div class="page">
+<div class="hdr">
+  <div class="hdr-top">
+    <div>
+      <h1>130-Day SE Grind <span>🎮</span></h1>
+      <div class="hdr-sub">Progress saved in your browser — export/import to sync devices</div>
+    </div>
+    <div class="lvl-badge">
+      <div class="lvl-lbl">Level</div>
+      <div class="lvl-num" id="lvlnum">1</div>
+      <div class="lvl-name" id="lvlname">Rookie</div>
+    </div>
+  </div>
+  <div class="xp-top"><span class="xp-lbl">XP Progress</span><span class="xp-num" id="xpdisp">0 / 500 XP</span></div>
+  <div class="xp-trk"><div class="xp-fill" id="xpbar" style="width:0%"></div></div>
+</div>
+
+<div class="stats">
+  <div class="sc sg"><div class="sc-lbl">Tasks Done</div><div class="sc-val" id="stasks">0</div><div class="sc-sub" id="staskssub">of 0 total</div></div>
+  <div class="sc so"><div class="sc-lbl">Total XP</div><div class="sc-val" id="sxp">0</div><div class="sc-sub">points earned</div></div>
+  <div class="sc sb"><div class="sc-lbl">Day Streak</div><div class="sc-val" id="sstreak">0</div><div class="sc-sub">days in a row</div></div>
+  <div class="sc sp"><div class="sc-lbl">Overall</div><div class="sc-val" id="spct">0%</div><div class="sc-sub">complete</div></div>
+</div>
+
+<div class="pbars">
+  <div class="pbars-ttl">Phase progress</div>
+  <div class="pbr"><div class="pb-lbl">Foundation</div><div class="pb-trk"><div class="pb-fill pf1" id="pb1" style="width:0%"></div></div><div class="pb-pct" id="pn1">0%</div></div>
+  <div class="pbr"><div class="pb-lbl">Build</div><div class="pb-trk"><div class="pb-fill pf2" id="pb2" style="width:0%"></div></div><div class="pb-pct" id="pn2">0%</div></div>
+  <div class="pbr"><div class="pb-lbl">Interview</div><div class="pb-trk"><div class="pb-fill pf3" id="pb3" style="width:0%"></div></div><div class="pb-pct" id="pn3">0%</div></div>
+  <div class="pbr"><div class="pb-lbl">Apply</div><div class="pb-trk"><div class="pb-fill pf4" id="pb4" style="width:0%"></div></div><div class="pb-pct" id="pn4">0%</div></div>
+  <div class="pbr"><div class="pb-lbl">Microservices</div><div class="pb-trk"><div class="pb-fill pf5" id="pb5" style="width:0%"></div></div><div class="pb-pct" id="pn5">0%</div></div>
+</div>
+
+<div class="hab-sec">
+  <div class="sec-hdr"><h3>Today's habits</h3><span id="tdlbl"></span></div>
+  <div class="habs" id="habgrid"></div>
+  <div class="scal">
+    <div class="scal-lbl">Last 30 days activity</div>
+    <div class="srow" id="srow"></div>
+    <div class="sleg-row">
+      <span class="sleg" style="background:var(--grn);"></span> All done &nbsp;
+      <span class="sleg" style="background:#2a4a20;"></span> Partial &nbsp;
+      <span class="sleg" style="background:var(--brd2);"></span> Nothing
+    </div>
+  </div>
+</div>
+
+<div class="sync-sec">
+  <div class="sync-ttl">Sync across devices</div>
+  <div class="sync-info">Progress lives in <strong>this browser only</strong>. To sync: <strong>Export save</strong> → copy the .json file to your other device → <strong>Import save</strong> there. Works on any browser, zero backend.</div>
+  <div class="sync-row">
+    <button class="sbtn se" onclick="doExport()">⬇ Export save</button>
+    <button class="sbtn si" onclick="document.getElementById('ifile').click()">⬆ Import save</button>
+    <input type="file" id="ifile" accept=".json" onchange="doImport(event)">
+    <span class="stst" id="stst"></span>
+    <button class="srst" onclick="doReset()">Reset all</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab t1 active" onclick="swTab(0)"><div class="td">Days 1–30</div><div class="tl">Foundation</div></div>
+  <div class="tab t2" onclick="swTab(1)"><div class="td">Days 31–60</div><div class="tl">Build</div></div>
+  <div class="tab t3" onclick="swTab(2)"><div class="td">Days 61–85</div><div class="tl">Interview</div></div>
+  <div class="tab t4" onclick="swTab(3)"><div class="td">Days 86–100</div><div class="tl">Apply</div></div>
+  <div class="tab t5" onclick="swTab(4)"><div class="td">Days 101–130</div><div class="tl">Microservices</div></div>
+</div>
+
+<div class="pane active" id="pane-0">
+  <div class="pbanner pb1"><div><h2>Foundation</h2><p>Fill .NET + Angular gaps. Build momentum.</p></div><div class="bdg">Days 1–30</div></div>
+  <div id="bp1w1"></div><div id="bp1w2"></div><div id="bp1w3"></div><div id="bp1w4"></div>
+  <div class="slbl">Resources — Phase 1</div>
+  <table class="rtbl"><thead><tr><th>Resource</th><th>When</th><th>Link</th></tr></thead><tbody>
+  <tr><td><div class="rn">Microsoft Learn — ASP.NET Core</div><div class="rd">Free official path</div></td><td>Sundays</td><td><a href="https://learn.microsoft.com/en-us/aspnet/core/getting-started" target="_blank">learn.microsoft.com</a></td></tr>
+  <tr><td><div class="rn">Angular — Tour of Heroes</div><div class="rd">Best official first Angular project</div></td><td>WFH + Sundays</td><td><a href="https://angular.io/tutorial/tour-of-heroes" target="_blank">angular.io</a></td></tr>
+  <tr><td><div class="rn">RxJS Marbles</div><div class="rd">Visual operators — phone-friendly</div></td><td>Office days</td><td><a href="https://rxmarbles.com" target="_blank">rxmarbles.com</a></td></tr>
+  <tr><td><div class="rn">IAmTimCorey — C# YouTube</div><div class="rd">Best free .NET channel, 20–30 min videos</div></td><td>WFH evenings</td><td><a href="https://www.youtube.com/@IAmTimCorey" target="_blank">youtube.com</a></td></tr>
+  <tr><td><div class="rn">LeetCode mobile</div><div class="rd">1 easy at lunch or on commute</div></td><td>All office days</td><td><a href="https://leetcode.com" target="_blank">leetcode.com</a></td></tr>
+  <tr><td><div class="rn">Jason Taylor Clean Architecture</div><div class="rd">Free GitHub template — Week 3 reference</div></td><td>Sunday Week 3</td><td><a href="https://github.com/jasontaylordev/CleanArchitecture" target="_blank">github.com</a></td></tr>
+  </tbody></table>
+  <div class="mile"><div class="mt">Month 1 milestone</div><div class="ms">Working .NET API + Angular with JWT auth — on GitHub with README. ~28 hrs invested.</div></div>
+</div>
+
+<div class="pane" id="pane-1">
+  <div class="pbanner pb2"><div><h2>Build</h2><p>Ship real projects. Make GitHub look alive.</p></div><div class="bdg">Days 31–60</div></div>
+  <div class="slbl">Best projects to build</div>
+  <div class="pgrid">
+    <div class="pc"><div class="ph"><div class="pn">Real-Time Chat App</div><span class="pph pp2">Project #1</span></div><div class="pb"><div class="pw2">1-on-1 and group chat with SignalR. Typing indicators, read receipts, message history in DB.</div><div class="ptags"><span class="ptag">SignalR</span><span class="ptag">WebSockets</span><span class="ptag">.NET</span><span class="ptag">Angular</span></div><div class="pwy"><strong>Why it wins:</strong> Almost no junior devs can talk WebSocket lifecycle — you will.</div></div></div>
+    <div class="pc"><div class="ph"><div class="pn">E-Commerce Platform</div><span class="pph pp2">Project #2</span></div><div class="pb"><div class="pw2">Product catalogue, cart, orders, JWT auth, Angular storefront. Add Stripe test payments.</div><div class="ptags"><span class="ptag">.NET API</span><span class="ptag">EF Core</span><span class="ptag">JWT</span><span class="ptag">Stripe</span></div><div class="pwy"><strong>Why it wins:</strong> Every interviewer understands it. Covers inventory, concurrency, payments.</div></div></div>
+  </div>
+  <div id="bp2w5"></div><div id="bp2w6"></div><div id="bp2w7"></div><div id="bp2w8"></div>
+  <div class="slbl">Resources — Phase 2</div>
+  <table class="rtbl"><thead><tr><th>Resource</th><th>When</th><th>Link</th></tr></thead><tbody>
+  <tr><td><div class="rn">Udemy — .NET 8 + Angular (Neil Cummings)</div><div class="rd">Best hands-on full-stack course</div></td><td>WFH evenings 1.5x</td><td><a href="https://www.udemy.com/course/learn-to-build-an-e-commerce-app-with-net-core-and-angular/" target="_blank">udemy.com</a></td></tr>
+  <tr><td><div class="rn">SignalR Official Docs</div><div class="rd">Start with "Introduction to SignalR"</div></td><td>WFH Tue–Thu Week 5</td><td><a href="https://learn.microsoft.com/en-us/aspnet/core/signalr/introduction" target="_blank">learn.microsoft.com</a></td></tr>
+  <tr><td><div class="rn">Railway.app</div><div class="rd">Easiest free .NET deployment, no credit card</div></td><td>Sunday Week 6 + 8</td><td><a href="https://railway.app" target="_blank">railway.app</a></td></tr>
+  <tr><td><div class="rn">Stripe test mode</div><div class="rd">Card: 4242 4242 4242 4242</div></td><td>Sunday Week 8</td><td><a href="https://stripe.com/docs/testing" target="_blank">stripe.com</a></td></tr>
+  <tr><td><div class="rn">NeetCode roadmap</div><div class="rd">Follow this order for office-day LeetCode</div></td><td>All office days</td><td><a href="https://neetcode.io/roadmap" target="_blank">neetcode.io</a></td></tr>
+  </tbody></table>
+  <div class="mile"><div class="mt">Month 2 milestone</div><div class="ms">2 live deployed projects (Chat + E-Commerce), GitHub active, CI set up. 35+ LeetCode solved.</div></div>
+</div>
+
+<div class="pane" id="pane-2">
+  <div class="pbanner pb3"><div><h2>Interview Prep</h2><p>DSA crunch, .NET internals, mock interviews.</p></div><div class="bdg">Days 61–85</div></div>
+  <div id="bp3w9"></div><div id="bp3w10"></div><div id="bp3w11"></div>
+  <div class="slbl">Resources — Phase 3</div>
+  <table class="rtbl"><thead><tr><th>Resource</th><th>When</th><th>Link</th></tr></thead><tbody>
+  <tr><td><div class="rn">NeetCode 150</div><div class="rd">Sorted by pattern. Blind 75 first.</div></td><td>Office + WFH Tue</td><td><a href="https://neetcode.io/practice" target="_blank">neetcode.io</a></td></tr>
+  <tr><td><div class="rn">Dot Net Tutorials — C# interview questions</div><div class="rd">Deep .NET bank, 1 article per WFH evening</div></td><td>WFH Thu + Sat</td><td><a href="https://dotnettutorials.net/course/csharp-dot-net-tutorials" target="_blank">dotnettutorials.net</a></td></tr>
+  <tr><td><div class="rn">Pramp</div><div class="rd">Free peer mock interviews, coding + behavioral</div></td><td>Sat evenings Wk 11–12</td><td><a href="https://www.pramp.com" target="_blank">pramp.com</a></td></tr>
+  <tr><td><div class="rn">System Design Primer</div><div class="rd">Read Intro + Scalability + Caching only</div></td><td>Office commute</td><td><a href="https://github.com/donnemartin/system-design-primer" target="_blank">github.com</a></td></tr>
+  <tr><td><div class="rn">Resumake.io</div><div class="rd">Free ATS-safe resume builder, 1 page max</div></td><td>WFH Thu Week 11</td><td><a href="https://resumake.io" target="_blank">resumake.io</a></td></tr>
+  </tbody></table>
+  <div class="mile"><div class="mt">Day 85 milestone</div><div class="ms">55+ LeetCode solved, 2+ mock interviews done, CV ready with live project links.</div></div>
+</div>
+
+<div class="pane" id="pane-3">
+  <div class="pbanner pb4"><div><h2>Apply</h2><p>Treat job searching like a job. Numbers game.</p></div><div class="bdg">Days 86–100</div></div>
+  <div id="bp4w13"></div>
+  <div class="slbl">Resources — Phase 4</div>
+  <table class="rtbl"><thead><tr><th>Resource</th><th>Notes</th><th>Link</th></tr></thead><tbody>
+  <tr><td><div class="rn">Naukri.com</div><div class="rd">Set ".NET Angular" job alert</div></td><td>Apply daily at lunch</td><td><a href="https://www.naukri.com" target="_blank">naukri.com</a></td></tr>
+  <tr><td><div class="rn">Wellfound</div><div class="rd">Indian startups, transparent salaries</div></td><td>Product companies</td><td><a href="https://wellfound.com" target="_blank">wellfound.com</a></td></tr>
+  <tr><td><div class="rn">Instahyre</div><div class="rd">AI-matched roles, mid-size companies</div></td><td>Set profile "active"</td><td><a href="https://www.instahyre.com" target="_blank">instahyre.com</a></td></tr>
+  <tr><td><div class="rn">LinkedIn Jobs</div><div class="rd">Turn on "Open to Work" (recruiter-only)</div></td><td>Easy Apply daily</td><td><a href="https://linkedin.com/jobs" target="_blank">linkedin.com</a></td></tr>
+  </tbody></table>
+  <div class="mile"><div class="mt">Day 100 checkpoint</div><div class="ms">80–100 applications · 5+ interviews in pipeline · Phase 5 runs in parallel.</div></div>
+</div>
+
+<div class="pane" id="pane-4">
+  <div class="pbanner pb5"><div><h2>Microservices</h2><p>Architecture, messaging, capstone project.</p></div><div class="bdg">Days 101–130</div></div>
+  <div style="background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.2);border-radius:10px;padding:11px 14px;margin-bottom:12px;font-size:12px;color:#c4b5fd;line-height:1.7;">Keep applying in Phase 4 rhythm on office days. Use evenings + Sundays for microservices.</div>
+  <div class="pgrid" style="margin-bottom:12px;">
+    <div class="pc"><div class="ph"><div class="pn">Food Delivery App</div><span class="pph pp5">Capstone</span></div><div class="pb"><div class="pw2">4 services: User, Restaurant, Order, Notification. RabbitMQ, Ocelot Gateway, Docker Compose.</div><div class="ptags"><span class="ptag">Microservices</span><span class="ptag">RabbitMQ</span><span class="ptag">API Gateway</span><span class="ptag">Docker</span></div><div class="pwy"><strong>Why it wins:</strong> Moves you to mid-level conversations. Service isolation, inter-service comms, eventual consistency.</div></div></div>
+    <div class="pc"><div class="ph"><div class="pn">Notification Service</div><span class="pph pp5">Add-on</span></div><div class="pb"><div class="pw2">Standalone service on RabbitMQ. Email/SMS providers. Retry logic + dead letter queues.</div><div class="ptags"><span class="ptag">Message Queue</span><span class="ptag">Retry Logic</span><span class="ptag">Dead Letter Queue</span></div><div class="pwy"><strong>Why it wins:</strong> DLQs and retry strategies are senior-level topics — big differentiator.</div></div></div>
+  </div>
+  <div id="bp5w15"></div><div id="bp5w17"></div><div id="bp5w19"></div>
+  <div class="slbl">Resources — Phase 5</div>
+  <table class="rtbl"><thead><tr><th>Resource</th><th>When</th><th>Link</th></tr></thead><tbody>
+  <tr><td><div class="rn">Microservices.io (Chris Richardson)</div><div class="rd">Definitive patterns — Saga, Outbox, API Gateway</div></td><td>Office day reading</td><td><a href="https://microservices.io/patterns" target="_blank">microservices.io</a></td></tr>
+  <tr><td><div class="rn">MassTransit docs</div><div class="rd">Best .NET message bus over RabbitMQ</div></td><td>WFH Tue–Thu Wk 15–16</td><td><a href="https://masstransit.io/documentation" target="_blank">masstransit.io</a></td></tr>
+  <tr><td><div class="rn">Ocelot API Gateway</div><div class="rd">.NET native gateway, free + documented</div></td><td>Sunday Week 16</td><td><a href="https://ocelot.readthedocs.io" target="_blank">ocelot.readthedocs.io</a></td></tr>
+  <tr><td><div class="rn">.NET Microservices eBook (Microsoft)</div><div class="rd">Free PDF — read Ch 1–4 only</div></td><td>Office reading Wk 15+</td><td><a href="https://dotnet.microsoft.com/en-us/download/e-book/microservices-architecture/pdf" target="_blank">dotnet.microsoft.com</a></td></tr>
+  </tbody></table>
+  <div class="mile"><div class="mt">Day 130 milestone</div><div class="ms">Food Delivery microservices live: 4 services, RabbitMQ, Ocelot, Angular frontend. You can talk distributed systems in interviews.</div></div>
+</div>
+
+<div class="fn">
+  <h3>Is 130 days enough to switch — with microservices?</h3>
+  <p><strong>For junior to mid-level roles (₹8–18 LPA): yes, comfortably.</strong> Most 0–2 yr candidates have zero distributed systems exposure — you'll have a deployed project and the vocabulary for it.</p>
+  <p><strong>What you'll have at day 130:</strong> 4 live projects, 55+ LeetCode solved, Clean Architecture, Docker + CI, and the ability to discuss microservices patterns confidently in interviews.</p>
+  <p><strong>Honest watch-out:</strong> A working 3-service demo beats a broken 5-service one. Ship the core flow first, then add dead letter queues.</p>
+</div>
+</div>
+
+<script>
+const TK='ser_t3',HK='ser_h3';
+const HABS=[{id:'lc',ic:'🧩',nm:'LeetCode',ds:'1 problem'},{id:'cd',ic:'💻',nm:'Coding',ds:'Build time'},{id:'rd',ic:'📖',nm:'Read/Watch',ds:'Article/video'},{id:'gh',ic:'🚀',nm:'GitHub push',ds:'Commit'}];
+const LVS=[{l:1,n:'Rookie',x:0},{l:2,n:'Grinder',x:150},{l:3,n:'Builder',x:400},{l:4,n:'Developer',x:800},{l:5,n:'Engineer',x:1400},{l:6,n:'Senior Dev',x:2200},{l:7,n:'Architect',x:3200},{l:8,n:'Legend',x:5000}];
+const WKS=[
+{id:'p1w1',ph:1,ti:'Week 1 — Self-audit & setup',hr:'~7 hrs',sc:[
+{lb:'Office days (1 hr each)',tp:'o',ts:['Mon: Install LeetCode app. Solve Two Sum at lunch.','Wed: LeetCode — Contains Duplicate. Read "REST vs HTTP" on commute.','Fri: Write your known vs unknown .NET topics list in Notes. Plan Sunday.']},
+{lb:'WFH evenings (1–1.5 hrs)',tp:'w',ts:['Tue: Set up VS Code, GitHub, create learning-journal repo.','Thu: Scaffold blank ASP.NET Core Web API — explore folder structure.','Sat: Watch IAmTimCorey "ASP.NET Core in 1 hour" — take notes.']},
+{lb:'Sunday — 4 hrs deep work',tp:'s',fl:true,ts:['Hr 1: Microsoft Learn — ASP.NET Core fundamentals path.','Hr 2–3: Build "Hello World" REST API — controllers, models, GET + POST endpoints.','Hr 4: Angular Tour of Heroes tutorial — complete steps 1–3.']}
+]},
+{id:'p1w2',ph:1,ti:'Week 2 — .NET core concepts',hr:'~7 hrs',sc:[
+{lb:'Office days (1 hr each)',tp:'o',ts:['Mon: LeetCode — Valid Anagram. Read async/await article on commute.','Wed: LeetCode — Best Time to Buy/Sell Stock.','Fri: LeetCode — Valid Parentheses. Plan Sunday session.']},
+{lb:'WFH evenings',tp:'w',ts:['Tue: Code async/await — Task, Task<T>, ConfigureAwait.','Thu: Add Entity Framework Core — DB model + first migration.','Sat: Add Dependency Injection — register a service, inject into controller.']},
+{lb:'Sunday — 4 hrs',tp:'s',fl:true,ts:['Hr 1–2: LINQ deep dive — GroupBy, Select, Where, Join on real data.','Hr 3: Custom middleware — write one, understand the request pipeline.','Hr 4: Angular Tour of Heroes steps 4–6, wire to mock HTTP service.']}
+]},
+{id:'p1w3',ph:1,ti:'Week 3 — EF Core + REST API design',hr:'~7 hrs',sc:[
+{lb:'Office days (1 hr each)',tp:'o',ts:['Mon: LeetCode — Climbing Stairs. Read "REST API best practices".','Wed: LeetCode — Reverse Linked List. Read EF Core relationships article.','Fri: LeetCode — Merge Two Sorted Lists. Plan Sunday architecture session.']},
+{lb:'WFH evenings',tp:'w',ts:['Tue: EF Core — one-to-many, many-to-many, navigation properties.','Thu: Add Swagger/OpenAPI, clean up error responses.','Sat: Angular HTTP Client — make real calls to your .NET API.']},
+{lb:'Sunday — 4 hrs',tp:'s',fl:true,ts:['Hr 1–2: Refactor API into Clean Architecture — Controllers → Services → Repository.','Hr 3: Angular RxJS — Observables, switchMap, takeUntil wired to real API calls.','Hr 4: Angular routing + lazy loading — add 2 feature modules.']}
+]},
+{id:'p1w4',ph:1,ti:'Week 4 — Angular solidification',hr:'~7 hrs',sc:[
+{lb:'Office days (1 hr each)',tp:'o',ts:['Mon: RxJS Marbles on phone — 5 operators visually. LeetCode — Max Depth of Binary Tree.','Wed: LeetCode — Invert Binary Tree. Watch "Angular change detection" video.','Fri: LeetCode — Linked List Cycle. Review notes, plan Sunday.']},
+{lb:'WFH evenings',tp:'w',ts:['Tue: Angular reactive forms — login + register with validation.','Thu: HTTP interceptors — auth header, handle 401 globally.','Sat: OnPush change detection + route guards (canActivate).']},
+{lb:'Sunday — 4 hrs',tp:'s',fl:true,ts:['Hr 1–2: Wire Angular login to .NET API — JWT auth end-to-end.','Hr 3: Protect dashboard behind route guard.','Hr 4: Push everything to GitHub, write README.']}
+]},
+{id:'p2w5',ph:2,ti:'Week 5–6 — Project #1: Real-Time Chat App',hr:'~14 hrs',sc:[
+{lb:'Office days (1 hr each)',tp:'o',ts:['LeetCode mediums: Two Pointers — 1 per office day (3 total over 2 weeks).','Mon: Read SignalR overview on commute. Wed: Syntax.fm podcast.','Fri: Plan Sunday feature in advance — write it down before you sit.']},
+{lb:'WFH evenings',tp:'w',ts:['Tue: Chat API — Message entity, Hub setup, SignalR connection.','Thu: Add rooms/group chat, persist messages to DB.','Sat: Angular chat UI — live stream, typing indicator with RxJS.']},
+{lb:'Sunday ×2 — 4 hrs each',tp:'s',fl:true,ts:['Sun 1: JWT auth + read receipts. xUnit tests for service layer. Dockerise API.','Sun 2: Deploy to Railway (free). README with screenshots + live link.']}
+]},
+{id:'p2w6',ph:2,ti:'Week 7 — Docker + Git discipline',hr:'~7 hrs',sc:[
+{lb:'Office days (1 hr each)',tp:'o',ts:['Mon: LeetCode — Sliding Window. Read "Git branching strategies".','Wed: LeetCode — Longest Substring Without Repeating Characters.','Fri: LeetCode — Group Anagrams. Plan Sunday.']},
+{lb:'WFH evenings',tp:'w',ts:['Tue: Docker — multi-stage builds, docker-compose with API + DB.','Thu: Git — interactive rebase, squash commits, conventional commits.','Sat: GitHub Actions CI — build + run tests on push.']},
+{lb:'Sunday — 4 hrs',tp:'s',fl:true,ts:['Hr 1–2: React intro (optional) — useState, useEffect, fetch from API.','Hr 3–4: OR Angular NgRx — store, actions, reducers, selectors.']}
+]},
+{id:'p2w7',ph:2,ti:'Week 8 — Project #2: E-Commerce Platform',hr:'~7 hrs',sc:[
+{lb:'Office days (1 hr each)',tp:'o',ts:['Sketch data model on commute — Products, Orders, Users, Cart.','LeetCode: Hash Map — Top K Frequent, Valid Sudoku.']},
+{lb:'WFH evenings',tp:'w',ts:['Tue: Products API — CRUD + category filter + search.','Thu: Cart + Orders — add to cart, checkout, order status.','Sat: Angular storefront — product grid, cart, checkout form.']},
+{lb:'Sunday — 4 hrs',tp:'s',fl:true,ts:['Hr 1–2: Add Stripe test payments (card: 4242 4242 4242 4242).','Hr 3: Deploy live, write README with live URL.','Hr 4: GitHub profile polish — pin both projects, update README.']}
+]},
+{id:'p2w8',ph:2,ti:'Week 8 extra — Polish & Tests',hr:'~4 hrs',sc:[
+{lb:'WFH evenings',tp:'w',ts:['Tue: Integration tests for E-Commerce API — happy path + edge cases.','Sat: Angular Material polish — make both projects look good on mobile.']},
+{lb:'Sunday',tp:'s',fl:true,ts:['Hr 1–2: Add pagination to Products API + Angular list.','Hr 3–4: Error handling audit — every endpoint returns proper status codes.']}
+]},
+{id:'p3w9',ph:3,ti:'Week 9–10 — DSA crunch',hr:'~14 hrs',sc:[
+{lb:'Office days (1 hr each)',tp:'o',ts:['Switch to 2 mediums per week — Trees (BFS/DFS), Binary Search.','Read 1 .NET internals article per day: GC, value vs ref, IDisposable.','Listen to Developer Tea on commute.']},
+{lb:'WFH evenings',tp:'w',ts:['Tue: 1 LeetCode medium timed (no hints) + review past solutions.','Thu: .NET internals — GC phases, value vs ref types, IDisposable.','Sat: SOLID principles — write C# examples, explain out loud.']},
+{lb:'Sunday ×2 — 4 hrs each',tp:'s',fl:true,ts:['Sun 1: Solve 5 mediums timed (45 min each) — blank editor, no autocomplete.','Sun 2: Design patterns in C# — Repository, Factory, Observer, Strategy with real code.']}
+]},
+{id:'p3w10',ph:3,ti:'Week 11–12 — Concepts + mock interviews',hr:'~14 hrs',sc:[
+{lb:'Office days (1 hr each)',tp:'o',ts:['Mon: System design basics — caching, load balancing, REST vs GraphQL.','Wed: Practice 1 STAR story out loud on commute. New story each week.','Fri: LeetCode DP — Coin Change, House Robber.']},
+{lb:'WFH evenings',tp:'w',ts:['Tue: DB deep-dive — indexing, N+1 problem, .Include() vs lazy loading.','Thu: Update CV — quantify impact, live project links, 1 page max.','Sat: Mock interview on Pramp — coding round.']},
+{lb:'Sunday ×2 — 4 hrs each',tp:'s',fl:true,ts:['Sun 1: Full mock — 45 min coding + 45 min .NET Qs + 30 min behavioral. Record yourself.','Sun 2: Debrief — rewrite fumbled answers. Practice out loud again.']}
+]},
+{id:'p3w11',ph:3,ti:'Week 12 — Angular interview prep',hr:'~7 hrs',sc:[
+{lb:'Office days',tp:'o',ts:['Read "Angular interview questions" top 30 — pick 10 you cannot answer.','LeetCode: Graphs — Number of Islands, Clone Graph.']},
+{lb:'WFH evenings',tp:'w',ts:['Tue: Angular — change detection, lifecycle hooks, content projection.','Thu: RxJS patterns — shareReplay, combineLatest, forkJoin.','Sat: Write answers to the 10 Angular questions you struggled with.']},
+{lb:'Sunday — 4 hrs',tp:'s',fl:true,ts:['Hr 1–2: Mock technical interview focused on Angular + .NET (Pramp or friend).','Hr 3–4: System design light — design a URL shortener out loud.']}
+]},
+{id:'p4w13',ph:4,ti:'Weeks 13–15 — Apply every single day',hr:'~17 hrs',sc:[
+{lb:'Office days (1 hr each)',tp:'o',ts:['Apply 3–5 roles on Naukri/LinkedIn at lunch — saved search alerts set up.','Connect with 3 engineers at target companies — short genuine message.','Keep doing 1 LeetCode medium — do not stop.']},
+{lb:'WFH evenings',tp:'w',ts:['Tue: Apply 5+ roles, update application tracker (Notion / spreadsheet).','Thu: Write 1 LinkedIn post about something you built — recruiters find you.','Sat: Follow up on applications sent 1 week ago — 1-line LinkedIn message.']},
+{lb:'Sunday ×3 — 4 hrs each',tp:'s',fl:true,ts:['Keep a small feature rolling on one project — GitHub activity alive.','Post-interview debrief after every call — write what was asked.','Research target companies before each interview — product, tech stack, news.']}
+]},
+{id:'p5w15',ph:5,ti:'Week 15–16 — Microservices concepts + patterns',hr:'~14 hrs',sc:[
+{lb:'Office days (1 hr each)',tp:'o',ts:['Mon: Read "Monolith vs Microservices — when to use each" on microservices.io.','Wed: Read "API Gateway pattern explained".','Fri: Read "Event-driven architecture intro" — events vs commands vs queries.']},
+{lb:'WFH evenings',tp:'w',ts:['Tue: Install RabbitMQ via Docker. Send and consume first message in .NET.','Thu: MassTransit library — publish/consume events. Cleaner than raw RabbitMQ.','Sat: Build mini 2-service demo — Service A publishes "OrderPlaced", Service B consumes.']},
+{lb:'Sunday ×2 — 4 hrs each',tp:'s',fl:true,ts:['Sun 1: Ocelot API Gateway — set up in .NET, route to 2 services, add rate limiting.','Sun 2: gRPC basics — create .proto file, generate C# code, call service from another.']}
+]},
+{id:'p5w17',ph:5,ti:'Week 17–18 — Capstone: Food Delivery App',hr:'~14 hrs',sc:[
+{lb:'Office days (1 hr each)',tp:'o',ts:['Sketch service boundaries on commute — User, Restaurant, Order, Notification.','Read about Saga pattern — handling distributed transactions.','Read "Outbox pattern" — reliable message publishing across DB + queue.']},
+{lb:'WFH evenings',tp:'w',ts:['Tue: Scaffold 4 service repos, shared Docker Compose, Ocelot routing all 4.','Thu: Order Service — place order, publish "OrderPlaced" to RabbitMQ.','Sat: Notification Service — consume "OrderPlaced", send email via MailKit.']},
+{lb:'Sunday ×2 — 4 hrs each',tp:'s',fl:true,ts:['Sun 1: Restaurant Service — menu CRUD, consume "OrderPlaced", publish "OrderAccepted".','Sun 2: Wire Angular frontend to gateway. End-to-end flow working. Push all repos.']}
+]},
+{id:'p5w19',ph:5,ti:'Days 127–130 — Polish + microservices interview prep',hr:'~5 hrs',sc:[
+{lb:'Office days',tp:'o',ts:['Read about distributed tracing — understand Jaeger/Zipkin at high level.','Review capstone — explain every architecture decision confidently.']},
+{lb:'WFH evenings',tp:'w',ts:['Write architecture diagram + README for capstone — what interviewers see first.','Prepare 5 talking points about your microservices project.']},
+{lb:'Sunday — 4 hrs',tp:'s',fl:true,ts:['Hr 1–2: Health checks + Serilog structured logging across all services.','Hr 3: Dead letter queue handling in Notification Service.','Hr 4: Record 2-min demo video of full flow. Post to LinkedIn.']}
+]}
+];
+
+let T={},H={};
+function ld(){try{T=JSON.parse(localStorage.getItem(TK)||'{}');}catch(e){T={};}try{H=JSON.parse(localStorage.getItem(HK)||'{}');}catch(e){H={};}}
+function svT(){localStorage.setItem(TK,JSON.stringify(T));}
+function svH(){localStorage.setItem(HK,JSON.stringify(H));}
+function dky(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+
+function gXP(){
+  let x=0;
+  WKS.forEach(w=>{w.sc.forEach(s=>{s.ts.forEach((_,i)=>{if(T[w.id+'_'+s.tp+'_'+i])x+=10;});});});
+  HABS.forEach(h=>{x+=cStr(h.id)*2;});
+  return x;
+}
+function gLvl(xp){let c=LVS[0],n=LVS[1];for(let i=LVS.length-1;i>=0;i--){if(xp>=LVS[i].x){c=LVS[i];n=LVS[i+1]||null;break;}}return{c,n};}
+function updXP(){
+  const xp=gXP();
+  const{c,n}=gLvl(xp);
+  document.getElementById('lvlnum').textContent=c.l;
+  document.getElementById('lvlname').textContent=c.n;
+  const pct=n?Math.min(100,Math.round((xp-c.x)/(n.x-c.x)*100)):100;
+  document.getElementById('xpbar').style.width=pct+'%';
+  document.getElementById('xpdisp').textContent=n?xp+' / '+n.x+' XP':xp+' XP (MAX)';
+  document.getElementById('sxp').textContent=xp;
+}
+function updProg(){
+  const pd=[1,2,3,4,5].map(ph=>{
+    const wks=WKS.filter(w=>w.ph===ph);
+    let tot=0,dn=0;
+    wks.forEach(w=>{w.sc.forEach(s=>{s.ts.forEach((_,i)=>{tot++;if(T[w.id+'_'+s.tp+'_'+i])dn++;});});});
+    return{tot,dn,pct:tot>0?Math.round(dn/tot*100):0};
+  });
+  pd.forEach(({pct},i)=>{
+    const b=document.getElementById('pb'+(i+1));
+    const n=document.getElementById('pn'+(i+1));
+    if(b)b.style.width=pct+'%';
+    if(n)n.textContent=pct+'%';
+  });
+  const at=pd.reduce((a,b)=>a+b.tot,0),ad=pd.reduce((a,b)=>a+b.dn,0);
+  const op=at>0?Math.round(ad/at*100):0;
+  document.getElementById('stasks').textContent=ad;
+  document.getElementById('staskssub').textContent='of '+at+' total';
+  document.getElementById('spct').textContent=op+'%';
+  updXP();
+}
+function gWkSt(w){let tot=0,dn=0;w.sc.forEach(s=>{s.ts.forEach((_,i)=>{tot++;if(T[w.id+'_'+s.tp+'_'+i])dn++;});});return{tot,dn};}
+function bldWk(wk){
+  const ct=document.getElementById('b'+wk.id);if(!ct)return;
+  const div=document.createElement('div');div.className='wblk';div.id='wb-'+wk.id;
+  const{dn,tot}=gWkSt(wk);const pct=tot>0?Math.round(dn/tot*100):0;
+  const isDone=pct===100&&tot>0;if(isDone)div.classList.add('done');
+  const gpil=t=>t==='o'?'<span class="pill po">Office</span>':t==='w'?'<span class="pill pw">WFH</span>':'<span class="pill ps">Sunday</span>';
+  div.innerHTML=`
+<div class="whdr open" onclick="tgWk('${wk.id}')">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <div class="wtitle">${wk.ti}</div>
+    <span class="wcbdg">✓ Complete</span>
+  </div>
+  <div class="wrt">
+    <div class="wpr"><div class="wbt"><div class="wbf" id="wbf-${wk.id}" style="width:${pct}%"></div></div><span class="wpct" id="wpct-${wk.id}">${dn}/${tot}</span></div>
+    <span class="wbdg">${wk.hr}</span>
+    <span class="wchev">›</span>
+  </div>
+</div>
+<div class="wbody" id="wbd-${wk.id}">
+  ${wk.sc.map(s=>`<div class="ds${s.fl?' full':''}"><h4>${gpil(s.tp)} ${s.lb}</h4><div class="tlist">${s.ts.map((t,i)=>{const tid=wk.id+'_'+s.tp+'_'+i;const d=!!T[tid];return`<div class="task${d?' done':''}" id="tk-${tid}" onclick="tgTask('${tid}','${wk.id}',event)"><div class="tcb"><span class="tck">✓</span></div><div class="ttx">${t}</div></div>`;}).join('')}</div></div>`).join('')}
+</div>`;
+  ct.appendChild(div);
+}
+function tgWk(id){
+  const h=document.querySelector('#wb-'+id+' .whdr');
+  const b=document.getElementById('wbd-'+id);
+  h.classList.toggle('open');b.classList.toggle('hidden');
+}
+function updWk(id){
+  const wk=WKS.find(w=>w.id===id);if(!wk)return;
+  const{dn,tot}=gWkSt(wk);const pct=tot>0?Math.round(dn/tot*100):0;
+  const bar=document.getElementById('wbf-'+id);const num=document.getElementById('wpct-'+id);
+  if(bar)bar.style.width=pct+'%';if(num)num.textContent=dn+'/'+tot;
+  const blk=document.getElementById('wb-'+id);
+  const was=blk.classList.contains('done');const now=pct===100&&tot>0;
+  if(now&&!was){blk.classList.add('done');setTimeout(()=>celWk(wk,dn*10),300);}
+  else if(!now){blk.classList.remove('done');}
+}
+function tgTask(tid,wid,ev){
+  const was=!!T[tid];T[tid]=!T[tid];svT();
+  const el=document.getElementById('tk-'+tid);
+  el.classList.toggle('done',!!T[tid]);el.classList.add('pop');
+  setTimeout(()=>el.classList.remove('pop'),350);
+  if(!was){spXP(ev.clientX,ev.clientY,'+10 XP');spPt(ev.clientX,ev.clientY);}
+  updWk(wid);updProg();
+}
+
+// Celebration
+function celWk(wk,xp){
+  const allDone=WKS.filter(w=>w.ph===wk.ph).every(w=>{const{dn,tot}=gWkSt(w);return dn===tot&&tot>0;});
+  if(allDone){showCel('🏆','PHASE COMPLETE!','Entire phase done. You\'re dangerous.','+'+xp+' BONUS XP');}
+  else{showCel('🎯','WEEK COMPLETE!',wk.ti.replace(/Week \d+[–\d]* — /,''),'+'+xp+' XP');}
+  doConfetti();
+}
+function showCel(em,ttl,sub,xp){
+  document.getElementById('cem').textContent=em;
+  document.getElementById('cttl').textContent=ttl;
+  document.getElementById('csub').textContent=sub;
+  document.getElementById('cxp').textContent=xp;
+  document.getElementById('cev').classList.add('show');
+}
+function ccl(){document.getElementById('cev').classList.remove('show');}
+
+// Confetti
+const cv=document.getElementById('cc');const cx=cv.getContext('2d');
+let pcs=[],aid=null;
+function rsz(){cv.width=window.innerWidth;cv.height=window.innerHeight;}
+window.addEventListener('resize',rsz);rsz();
+function doConfetti(){
+  pcs=[];
+  const cols=['#4ade80','#fbbf24','#60a5fa','#f87171','#a78bfa','#fb923c','#f472b6','#34d399'];
+  for(let i=0;i<200;i++){pcs.push({x:Math.random()*cv.width,y:-10,vx:(Math.random()-.5)*9,vy:Math.random()*5+2,r:Math.random()*6+2,c:cols[Math.floor(Math.random()*cols.length)],rot:Math.random()*360,rv:(Math.random()-.5)*9,sh:Math.random()>.5,w:Math.random()*12+4,h:Math.random()*7+3,lf:1});}
+  if(aid)cancelAnimationFrame(aid);
+  animC();
+  setTimeout(()=>{pcs=[];if(aid)cancelAnimationFrame(aid);cx.clearRect(0,0,cv.width,cv.height);},4500);
+}
+function animC(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  pcs=pcs.filter(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.rot+=p.rv;p.lf-=.007;
+    if(p.y>cv.height+20||p.lf<=0)return false;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot*Math.PI/180);
+    cx.globalAlpha=Math.max(0,p.lf);cx.fillStyle=p.c;
+    if(p.sh){cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);}
+    else{cx.beginPath();cx.arc(0,0,p.r,0,Math.PI*2);cx.fill();}
+    cx.restore();return true;
+  });
+  if(pcs.length>0)aid=requestAnimationFrame(animC);
+}
+function spXP(x,y,txt){
+  const el=document.createElement('div');el.className='xpf';el.textContent=txt;
+  el.style.left=(x-20)+'px';el.style.top=(y-20)+'px';
+  document.body.appendChild(el);setTimeout(()=>el.remove(),950);
+}
+function spPt(x,y){
+  const cols=['#4ade80','#fbbf24','#60a5fa','#a78bfa','#f87171','#fb923c'];
+  for(let i=0;i<9;i++){
+    const el=document.createElement('div');el.className='ptcl';
+    const a=Math.random()*360,d=30+Math.random()*55;
+    el.style.cssText=`left:${x}px;top:${y}px;background:${cols[i%cols.length]};--tx2:translate(${Math.cos(a*Math.PI/180)*d}px,${Math.sin(a*Math.PI/180)*d}px);`;
+    document.body.appendChild(el);setTimeout(()=>el.remove(),650);
+  }
+}
+
+// Habits
+function rnHabs(){
+  const td=dky();const tdH=H[td]||{};
+  const gr=document.getElementById('habgrid');gr.innerHTML='';
+  HABS.forEach(h=>{
+    const d=!!tdH[h.id];const s=cStr(h.id);
+    const btn=document.createElement('div');btn.className='hbtn'+(d?' done':'');
+    btn.innerHTML=`<div class="hic">${h.ic}</div><div class="hnm">${h.nm}</div><div class="hst">${s>0?'🔥 '+s+' day streak':'– no streak yet'}</div>`;
+    btn.onclick=()=>{
+      if(!H[td])H[td]={};
+      const wasOff=!H[td][h.id];H[td][h.id]=wasOff;svH();
+      if(wasOff){const r=btn.getBoundingClientRect();spXP(r.left+40,r.top,'+2 XP');}
+      rnHabs();updProg();
+    };
+    gr.appendChild(btn);
+  });
+  document.getElementById('tdlbl').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',month:'short',day:'numeric'});
+  rnScal();
+  document.getElementById('sstreak').textContent=cAnyStr();
+}
+function cStr(hid){
+  let s=0,d=new Date();
+  for(let i=0;i<90;i++){
+    const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    if(H[k]&&H[k][hid])s++;else if(i>0)break;
+    d.setDate(d.getDate()-1);
+  }
+  return s;
+}
+function cAnyStr(){
+  let s=0,d=new Date();
+  for(let i=0;i<90;i++){
+    const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    if(HABS.some(h=>H[k]&&H[k][h.id]))s++;else if(i>0)break;
+    d.setDate(d.getDate()-1);
+  }
+  return s;
+}
+function rnScal(){
+  const row=document.getElementById('srow');row.innerHTML='';
+  for(let i=29;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);
+    const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const c=HABS.filter(h=>H[k]&&H[k][h.id]).length;
+    const el=document.createElement('div');
+    el.className='sdy'+(c>=4?' all':c>0?' partial':'');
+    el.title=d.toLocaleDateString('en-IN',{month:'short',day:'numeric'})+': '+c+'/4';
+    row.appendChild(el);
+  }
+}
+
+// Export/Import
+function doExport(){
+  const data={tasks:T,habits:H,exportedAt:new Date().toISOString(),v:3};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='se-grind-save-'+dky()+'.json';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+  shTst('Save exported! Import this file on any device.','ok');
+}
+function doImport(ev){
+  const file=ev.target.files[0];if(!file)return;
+  const rdr=new FileReader();
+  rdr.onload=e=>{
+    try{
+      const data=JSON.parse(e.target.result);
+      if(!data.tasks)throw new Error('bad file');
+      T=data.tasks||{};H=data.habits||{};svT();svH();
+      document.querySelectorAll('.wblk').forEach(b=>b.remove());
+      WKS.forEach(w=>{bldWk(w);updWk(w.id);});
+      rnHabs();updProg();
+      shTst('Save imported!','ok');
+    }catch(err){shTst('Error: invalid file.','err');}
+  };
+  rdr.readAsText(file);ev.target.value='';
+}
+function shTst(msg,type){
+  const t=document.getElementById('stst');t.textContent=msg;t.className='stst '+type;t.style.display='inline-block';
+  setTimeout(()=>{t.style.display='none';},3000);
+}
+function doReset(){
+  if(confirm('Reset ALL progress and habits? Cannot be undone.')){
+    localStorage.removeItem(TK);localStorage.removeItem(HK);T={};H={};
+    document.querySelectorAll('.wblk').forEach(b=>b.remove());
+    WKS.forEach(w=>{bldWk(w);updWk(w.id);});
+    rnHabs();updProg();shTst("Reset! Fresh start — let's go!",'ok');
+  }
+}
+
+function swTab(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',j===i));
+  document.querySelectorAll('.pane').forEach((p,j)=>p.classList.toggle('active',j===i));
+}
+
+// Init
+ld();
+WKS.forEach(w=>{bldWk(w);updWk(w.id);});
+updProg();rnHabs();
+</script>
+</body>
+</html>
